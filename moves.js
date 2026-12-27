@@ -50,3 +50,26 @@ const MOVES = (() => {
   const still = m => `<svg class="fig" viewBox="18 0 264 330" aria-hidden="true">${picture(m, m.peak ?? .5)}</svg>`;
   return { list: L, by, picture, still, groups: [['stone', 'Gua sha', 'With a stone and a few drops of face oil.'], ['hand', 'Massage', 'With clean fingertips.'], ['move', 'Exercises', 'With the muscles of your face.']] };
 })();
+
+// What someone wants to work on, and the moves that suit it, the most useful first.
+const GOALS = {
+  puffy: ['Puffiness', ['gneck', 'geye', 'hcollar', 'gcheek', 'gend', 'gjaw']], jaw: ['Jawline', ['gjaw', 'xjaw', 'hjaw', 'xtongue', 'gneck']], chin: ['Under the chin', ['xtongue', 'xjaw', 'xsky', 'gjaw', 'gneck']], cheek: ['Cheeks', ['xcheek', 'gcheek', 'xhappy', 'hcheek', 'xfish', 'xpuff']],
+  eyes: ['Eyes', ['geye', 'xeye', 'gbrow', 'hfrown']], brow: ['Forehead', ['gfore', 'hfrown', 'xbrow', 'gbrow']], neck: ['Neck', ['gneck', 'xsky', 'hcollar', 'gend']], calm: ['Tight jaw', ['hjaw', 'hear', 'hfrown', 'gneck']]
+};
+const AREAS = { all: ['All'], neck: ['Neck', 'Neck', 'Whole side'], jaw: ['Jaw and chin', 'Jaw', 'Under the chin'], cheek: ['Cheeks', 'Cheeks', 'Whole face'], eyes: ['Eyes', 'Eyes'], brow: ['Forehead', 'Forehead', 'Brows'], rest: ['Relax', 'Ears', 'Jaw', 'Brows'] };
+// Builds a session that fits the time: exercises first, then massage, then the stone, and the long sweep last.
+function buildSession({ g, t, st }) {
+  const lists = (g.length ? g : ['puffy']).map(k => GOALS[k][1].filter(i => st || MOVES.by[i].g !== 'stone')), queue = [];
+  for (let i = 0; i < 8; i++) for (const l of lists) if (l[i] && !queue.includes(l[i])) queue.push(l[i]);
+  // A long session on one area is filled out with moves for the rest of the face.
+  for (const i of ['hcollar', 'gneck', 'xsky', 'gcheek', 'hcheek', 'gjaw', 'hjaw', 'xcheek', 'gfore', 'hfrown', 'geye', 'gbrow', 'hear', 'xoh', 'xfish', 'xjaw', 'xpuff', 'xeye']) if (!queue.includes(i) && (st || MOVES.by[i].g !== 'stone')) queue.push(i);
+  const make = (id, k) => { const m = MOVES.by[id], secs = !!m.secs; return { id, m: secs ? 'secs' : 'reps', v: secs ? Math.max(15, Math.round(m.secs * k / 5) * 5) : Math.max(2, Math.round(m.reps * k)) }; };
+  const cost = e => { const m = MOVES.by[e.id]; return (e.m === 'secs' ? e.v : e.v * m.per) * (m.sides ? 2 : 1) + (m.sides ? 9 : 6); }, sum = l => l.reduce((a, e) => a + cost(e), 0);
+  let best = null; const want = t * 60;
+  for (let n = Math.min(queue.length, 1); n <= queue.length; n++) for (const k of [.5, .6, .7, .8, .9, 1, 1.15, 1.3, 1.5, 1.75]) {
+    const l = queue.slice(0, n).map(i => make(i, k)), off = Math.abs(sum(l) - want) / want + Math.abs(Math.log(k)) * .25 + (n < lists.length ? .3 : 0);
+    if (!best || off < best.off) best = { l, off };
+  }
+  const rank = e => e.id === 'gend' ? 9 : { move: 0, hand: 2, stone: 4 }[MOVES.by[e.id].g] - (e.id === 'hcollar' || e.id === 'gneck' ? .5 : 0);
+  return best.l.sort((a, b) => rank(a) - rank(b));
+}

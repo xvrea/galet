@@ -35,3 +35,10 @@ const vessel = (() => {
   const shine = { stone: '', stick: '', plus: '', jar: '<path d="M12 76V88" class="shine"/>', tube: '<path d="M20 18L23 70" class="shine"/>' };
   return (s, c, off) => `<svg class="ves${off ? ' off' : ''}" viewBox="0 0 60 100" style="--c:${c}" aria-hidden="true">${S[s]}${shine[s] ?? '<path d="M18 50V88" class="shine"/>'}</svg>`;
 })();
+
+// The type is read from the name, so most products need no more than typing (or dictating) it.
+const HINTS = [
+  ['spf', /\bspf|sun ?screen|sun ?block|solaire|anthelios|\buv\b/], ['makeup', /micell|make-?up remov|remover|cleansing (oil|balm|milk|water)|d[ée]maquill|h2o\b/], ['eye', /\beyes?\b|yeux|contour/], ['lip', /\blips?\b|l[èe]vres/],
+  ['clean', /cleans|face ?wash|nettoyant|moussant|foaming|\bwash\b|soap|savon/], ['mask', /mask|masque/], ['retin', /retin|r[ée]tin|adapal|differin|trifarotene/], ['acid', /\b[abp]ha\b|glycol|salicyl|lactic|lactique|mandel|azela|exfoli|peel/], ['vitc', /vitamine? ?c\b|ascorb|\bvit\.? ?c\b/],
+  ['spot', /\bspot|patch|pimple|benzoyl|blemish|bouton/], ['toner', /toner|toni(que|c)|\bmist\b|brume|essence|thermal/], ['cream', /cream|cr[èe]me|moistur|hydratant|lotion|cicaplast|baume|\bbalm/], ['oil', /\boil\b|huile|squalan|rosehip|jojoba/], ['serum', /serum|s[ée]rum|hyaluron|niacinamid|peptid|ampoule|mucin/]];
+const guess = n => { const t = n.toLowerCase(); return HINTS.find(([, r]) => r.test(t))?.[0] || ''; };
